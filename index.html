@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Quiz - Test Your Knowledge</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Tech Quiz Application</h1>
+            <p>Challenge yourself with our interactive technical quiz! Test your knowledge of HTML, CSS, and JavaScript
+                in this timed challenge.</p>
+
+            <div id="status-message" class="error-message" style="margin-bottom: 15px; color: var(--text-color);">
+                Checking system...</div>
+
+            <button id="start-btn" class="btn" onclick="startQuiz()" disabled>Start Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Simple Dependency Check
+        document.addEventListener('DOMContentLoaded', () => {
+            const statusMsg = document.getElementById('status-message');
+            const startBtn = document.getElementById('start-btn');
+
+            fetch('assets/data/questions.json')
+                .then(response => {
+                    if (response.ok) {
+                        statusMsg.textContent = "Ready to start!";
+                        statusMsg.style.color = "var(--success-color)";
+                        startBtn.disabled = false;
+                    } else {
+                        throw new Error('Data file not found');
+                    }
+                })
+                .catch(error => {
+                    console.warn("Fetch check failed:", error);
+                    statusMsg.innerHTML = `
+                        <span style="color: var(--warning-color);">⚠ Unable to load data.</span><br>
+                        <span style="font-size: 0.9rem; color: #666;">
+                            (Please use <strong>Live Server</strong> to run this app)
+                        </span>
+                    `;
+                    // We allow them to proceed to see the specific error on next page if they insist, 
+                    // or we could disable. Let's leave disabled unless success? 
+                    // Actually, let's enable so they can try, but the warning is there.
+                    startBtn.disabled = false;
+                });
+        });
+
+        function startQuiz() {
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>

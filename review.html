@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review - Tech Quiz</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .review-list {
+            text-align: left;
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .review-item {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .review-item h3 {
+            font-size: 1rem;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .review-answer {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>Review Your Answers</h2>
+            <p>Check your selections before submitting.</p>
+
+            <div id="review-container" class="review-list">
+                <!-- Questions injected here -->
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+                <button onclick="window.location.href='quiz.html'" class="btn secondary-btn">Back to Quiz</button>
+                <button id="submit-btn" class="btn">Submit Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!sessionStorage.getItem('isLoggedIn')) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const container = document.getElementById('review-container');
+            const submitBtn = document.getElementById('submit-btn');
+
+            fetch('assets/data/questions.json')
+                .then(res => res.json())
+                .then(data => {
+                    const questions = data.questions;
+                    const userAnswers = JSON.parse(localStorage.getItem('quizAnswers')) || {};
+
+                    if (questions.length === 0) {
+                        container.innerHTML = '<p>No questions found.</p>';
+                        return;
+                    }
+
+                    const list = document.createElement('ol');
+
+                    questions.forEach((q, index) => {
+                        const li = document.createElement('li');
+                        li.className = 'review-item';
+
+                        const qTitle = document.createElement('h3');
+                        qTitle.textContent = q.question;
+
+                        const ansText = document.createElement('p');
+                        const selectedIdx = userAnswers[q.id];
+                        let selectedText = "Skipped / Not Answered";
+
+                        if (selectedIdx !== undefined && q.options[selectedIdx]) {
+                            selectedText = q.options[selectedIdx];
+                        }
+
+                        // Use textContent to prevent HTML tags in data from rendering as HTML
+                        ansText.appendChild(document.createTextNode("Selected: "));
+                        const span = document.createElement('span');
+                        span.className = 'review-answer';
+                        span.textContent = selectedText;
+                        ansText.appendChild(span);
+
+                        li.appendChild(qTitle);
+                        li.appendChild(ansText);
+                        list.appendChild(li);
+                    });
+
+                    container.appendChild(list);
+                })
+                .catch(err => {
+                    container.innerHTML = `
+                        <p style="color: var(--error-color); text-align: center;">
+                            Unable to load review data. (Use Live Server)
+                        </p>
+                    `;
+                    console.error(err);
+                });
+
+            submitBtn.addEventListener('click', () => {
+                // Confirm maybe? Or just go.
+                if (confirm("Are you sure you want to submit?")) {
+                    window.location.href = 'result.html';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

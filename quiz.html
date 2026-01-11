@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Tech Quiz</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card" id="quiz-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <span id="question-count" style="font-weight: bold; color: #7f8c8d;">Question 1/10</span>
+                <span id="timer" class="timer">00:15</span>
+            </div>
+
+            <h2 id="question-text">Loading question...</h2>
+
+            <div id="options-container" class="options-list">
+                <!-- Options injected here -->
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+                <button id="back-btn" class="btn secondary-btn" disabled>Back</button>
+                <button id="next-btn" class="btn">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/quiz.js"></script>
+</body>
+
+</html>

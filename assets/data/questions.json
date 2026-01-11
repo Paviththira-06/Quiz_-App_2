@@ -1,0 +1,115 @@
+{
+  "timePerQuestion": 15,
+  "questions": [
+    {
+      "id": 1,
+      "question": "What does HTML stand for?",
+      "options": [
+        "Hyper Text Markup Language",
+        "High Text Machine Language",
+        "Hyperlinks and Text Markup Language",
+        "Home Tool Markup Language"
+      ],
+      "correctAnswer": 0
+    },
+    {
+      "id": 2,
+      "question": "Which tag is used to link an external CSS file?",
+      "options": [
+        "<script>",
+        "<link>",
+        "<style>",
+        "<css>"
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "id": 3,
+      "question": "Which HTML element is used for the largest heading?",
+      "options": [
+        "<h6>",
+        "<heading>",
+        "<h1>",
+        "<head>"
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "id": 4,
+      "question": "How do you select an element with id 'demo' in CSS?",
+      "options": [
+        ".demo",
+        "#demo",
+        "demo",
+        "*demo"
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "id": 5,
+      "question": "Inside which HTML element do we put the JavaScript?",
+      "options": [
+        "<js>",
+        "<scripting>",
+        "<script>",
+        "<javascript>"
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "id": 6,
+      "question": "What is the correct syntax for referring to an external script called 'xxx.js'?",
+      "options": [
+        "<script name='xxx.js'>",
+        "<script href='xxx.js'>",
+        "<script src='xxx.js'>",
+        "<script file='xxx.js'>"
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "id": 7,
+      "question": "How do you create a function in JavaScript?",
+      "options": [
+        "function myFunction()",
+        "function:myFunction()",
+        "function = myFunction()",
+        "create myFunction()"
+      ],
+      "correctAnswer": 0
+    },
+    {
+      "id": 8,
+      "question": "Which property is used to change the background color?",
+      "options": [
+        "color",
+        "bgcolor",
+        "background-color",
+        "background"
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "id": 9,
+      "question": "How do you write 'Hello World' in an alert box?",
+      "options": [
+        "msg('Hello World');",
+        "alert('Hello World');",
+        "msgBox('Hello World');",
+        "console.log('Hello World');"
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "id": 10,
+      "question": "Which event occurs when the user clicks on an HTML element?",
+      "options": [
+        "onmouseover",
+        "onchange",
+        "onmouseclick",
+        "onclick"
+      ],
+      "correctAnswer": 3
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - Tech Quiz</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0 auto 30px;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        .result-list {
+            text-align: left;
+            max-height: 500px;
+            overflow-y: auto;
+            border-top: 2px solid #f0f0f0;
+            padding-top: 20px;
+        }
+
+        .result-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            background: #fff;
+            border-left: 5px solid transparent;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-item.correct {
+            border-left-color: var(--success-color);
+        }
+
+        .result-item.wrong {
+            border-left-color: var(--error-color);
+        }
+
+        /* New Style for Full Options View */
+        .option-label {
+            /* Reusing existing class but overriding some things */
+            display: block;
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Quiz Completed!</h1>
+            <div id="score-display" class="score-circle">0/0</div>
+
+            <div id="results-container" class="result-list">
+                <!-- Results injected here -->
+            </div>
+
+            <button onclick="restartQuiz()" class="btn" style="margin-top: 30px;">Take Quiz Again</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!sessionStorage.getItem('isLoggedIn')) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const scoreDisplay = document.getElementById('score-display');
+            const container = document.getElementById('results-container');
+
+            fetch('assets/data/questions.json')
+                .then(res => res.json())
+                .then(data => {
+                    const questions = data.questions;
+                    const userAnswers = JSON.parse(localStorage.getItem('quizAnswers')) || {};
+                    let score = 0;
+
+                    questions.forEach((q, index) => {
+                        const selectedIdx = userAnswers[q.id];
+                        // Robust check for answer existence
+                        const hasAnswer = selectedIdx !== undefined && selectedIdx !== null;
+                        const isCorrect = hasAnswer && Number(selectedIdx) === q.correctAnswer;
+
+                        if (isCorrect) score++;
+
+                        const item = document.createElement('div');
+                        item.className = 'result-item';
+                        item.classList.add(isCorrect ? 'correct' : 'wrong');
+
+                        const title = document.createElement('h4');
+                        title.textContent = `${index + 1}. ${q.question}`;
+                        item.appendChild(title);
+
+                        // Render All Options
+                        const optionsList = document.createElement('div');
+                        optionsList.className = 'options-list'; // Reuse container style if needed
+                        optionsList.style.marginBottom = '0';
+
+                        q.options.forEach((opt, idx) => {
+                            const optionDiv = document.createElement('div');
+                            optionDiv.className = 'option-label';
+                            optionDiv.style.cursor = 'default';
+                            optionDiv.style.backgroundColor = '#fff'; // Reset
+
+                            // 1. Set text securely first
+                            optionDiv.textContent = opt;
+
+                            // 2. Determine status
+                            const isSelected = hasAnswer && Number(selectedIdx) === idx;
+                            const isTheCorrectAnswer = idx === q.correctAnswer;
+
+                            let statusText = "";
+                            let statusColor = "";
+
+                            if (isTheCorrectAnswer) {
+                                // Green Correct Answer
+                                optionDiv.style.borderColor = 'var(--success-color)';
+                                optionDiv.style.backgroundColor = '#e8f8f5';
+                                optionDiv.style.color = 'var(--success-color)';
+                                optionDiv.style.fontWeight = 'bold';
+                                statusText = " ✔ Correct";
+                                if (isSelected) statusText = " ✔ Your Answer (Correct)";
+                            } else if (isSelected) {
+                                // Red Wrong Selection
+                                optionDiv.style.borderColor = 'var(--error-color)';
+                                optionDiv.style.backgroundColor = '#fdedec';
+                                optionDiv.style.color = 'var(--error-color)';
+                                optionDiv.style.fontWeight = 'bold';
+                                statusText = " ❌ Your Answer";
+                            } else {
+                                // Neutral
+                                optionDiv.style.color = '#7f8c8d';
+                            }
+
+                            // 3. Append status badge if needed
+                            if (statusText) {
+                                const statusSpan = document.createElement('span');
+                                statusSpan.style.float = 'right';
+                                statusSpan.textContent = statusText;
+                                optionDiv.appendChild(statusSpan);
+                            }
+
+                            optionsList.appendChild(optionDiv);
+                        });
+
+                        item.appendChild(optionsList);
+
+                        // Warning if skipped
+                        if (!hasAnswer) {
+                            const params = document.createElement('p');
+                            params.style.color = 'var(--warning-color)';
+                            params.style.fontStyle = 'italic';
+                            params.style.marginTop = '10px';
+                            params.textContent = "⚠ You did not answer this question.";
+                            item.appendChild(params);
+                        }
+
+                        container.appendChild(item);
+                    });
+
+                    scoreDisplay.textContent = `${score}/${questions.length}`;
+                })
+                .catch(err => {
+                    container.innerHTML = `
+                        <p style="color: var(--error-color); text-align: center;">
+                            Unable to calculate score. (Use Live Server)
+                        </p>
+                    `;
+                    console.error(err);
+                });
+        });
+
+        function restartQuiz() {
+            localStorage.removeItem('quizAnswers');
+            window.location.href = 'quiz.html';
+        }
+    </script>
+</body>
+
+</html>
